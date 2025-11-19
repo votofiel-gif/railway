@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if session.rol == 'admin' %}Gestión de Usuarios{% else %}Colaboradores{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2>
+            {% if session.rol == 'admin' %}
+                <i class="fas fa-user-cog me-2"></i>Gestión de Usuarios
+            {% else %}
+                <i class="fas fa-users me-2"></i>Gestión de Colaboradores
+            {% endif %}
+        </h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('crear_colaborador') }}" class="btn btn-success btn-lg">
+            {% if session.rol == 'admin' %}
+                <i class="fas fa-user-plus me-2"></i>Nuevo Usuario
+            {% else %}
+                <i class="fas fa-user-plus me-2"></i>Nuevo Colaborador
+            {% endif %}
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-list me-2"></i>Listado de Colaboradores</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Usuario</th>
+                        <th>Rol</th>
+                        <th>Votantes Registrados</th>
+                        <th>Estado</th>
+                        <th>Fecha de Creación</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for colaborador in colaboradores %}
+                    <tr>
+                        <td><strong>{{ colaborador.id }}</strong></td>
+                        <td>
+                            <i class="fas fa-user-circle me-2"></i>{{ colaborador.nombre }}
+                        </td>
+                        <td><code>{{ colaborador.usuario }}</code></td>
+                        <td>
+                            {% if colaborador.rol == 'admin' %}
+                            <span class="badge bg-danger">
+                                <i class="fas fa-crown me-1"></i>Admin
+                            </span>
+                            {% elif colaborador.rol == 'candidato' %}
+                            <span class="badge bg-warning">
+                                <i class="fas fa-user-tie me-1"></i>Candidato
+                            </span>
+                            {% else %}
+                            <span class="badge bg-info">
+                                <i class="fas fa-handshake me-1"></i>Colaborador
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-primary">
+                                {{ colaborador.total_votantes }} votantes
+                            </span>
+                        </td>
+                        <td>
+                            {% if colaborador.activo %}
+                            <span class="badge bg-success">
+                                <i class="fas fa-check-circle me-1"></i>Activo
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary">
+                                <i class="fas fa-times-circle me-1"></i>Inactivo
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small class="text-muted">
+                                {{ colaborador.fecha_creacion[:10] }}
+                            </small>
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <!-- Solo mostrar botón de cambiar contraseña si puede hacerlo -->
+                                {% if session.rol == 'admin' %}
+                                    <!-- Admin puede cambiar contraseña de cualquier usuario -->
+                                    <a href="{{ url_for('admin_cambiar_password', user_id=colaborador.id) }}" 
+                                       class="btn btn-sm btn-warning">
+                                        <i class="fas fa-key me-1"></i>Contraseña
+                                    </a>
+                                {% elif session.rol == 'candidato' and colaborador.rol == 'colaborador' %}
+                                    <!-- Candidato solo puede cambiar contraseña de colaboradores -->
+                                    <a href="{{ url_for('admin_cambiar_password', user_id=colaborador.id) }}" 
+                                       class="btn btn-sm btn-warning">
+                                        <i class="fas fa-key me-1"></i>Contraseña
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

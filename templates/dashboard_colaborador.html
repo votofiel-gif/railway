@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Colaborador{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2><i class="fas fa-list me-2"></i>Mis Votantes Registrados</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <div class="mb-2">
+            <a href="{{ url_for('cambiar_password') }}" class="btn btn-warning btn-sm me-2">
+                <i class="fas fa-key me-1"></i>Cambiar Contraseña
+            </a>
+        </div>
+        <div>
+            <a href="{{ url_for('nuevo_votante') }}" class="btn btn-success btn-lg me-2">
+                <i class="fas fa-plus-circle me-2"></i>Nuevo Votante
+            </a>
+            <a href="{{ url_for('buscar_votantes') }}" class="btn btn-primary btn-lg me-2">
+                <i class="fas fa-search me-2"></i>Buscar Votantes
+            </a>
+            <a href="{{ url_for('vista_ubicaciones_colaborador') }}" class="btn btn-info btn-lg">
+                <i class="fas fa-map-marked-alt me-2"></i>Ver Ubicaciones GPS
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Estadística -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="stat-card">
+            <div class="icon text-primary">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="number">{{ total_registrados }}</div>
+            <div class="label">Votantes que has registrado</div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de votantes -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-address-book me-2"></i>Listado de Votantes</h5>
+    </div>
+    <div class="card-body">
+        {% if votantes %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Foto</th>
+                        <th>Nombre</th>
+                        <th>Cédula</th>
+                        <th>Teléfono</th>
+                        <th>Dirección</th>
+                        <th>Ubicación GPS</th>
+                        <th>Escuela</th>
+                        <th>Fecha Registro</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for votante in votantes %}
+                    <tr>
+                        <td>
+                            {% if votante.foto %}
+                            <img src="{{ url_for('uploaded_file', filename=votante.foto) }}" 
+                                 alt="Foto" class="foto-votante-thumbnail"
+                                 onclick="mostrarFoto('{{ url_for('uploaded_file', filename=votante.foto) }}', '{{ votante.nombre_completo }}', '{{ votante.numero_cedula or '' }}')">
+                            {% else %}
+                            <div class="foto-votante-thumbnail bg-secondary d-flex align-items-center justify-content-center">
+                                <i class="fas fa-user text-white"></i>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ votante.nombre_completo }}</strong></td>
+                        <td>
+                            {% if votante.numero_cedula %}
+                            <span class="badge bg-info">{{ votante.numero_cedula }}</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if votante.telefono %}
+                            <a href="tel:{{ votante.telefono }}" class="text-decoration-none">
+                                <i class="fas fa-phone me-1"></i>{{ votante.telefono }}
+                            </a>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if votante.direccion %}
+                            <i class="fas fa-map-marker-alt me-1"></i>{{ votante.direccion }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if votante.latitud and votante.longitud %}
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-success me-2">
+                                    <i class="fas fa-map-pin me-1"></i>GPS
+                                </span>
+                                <button class="btn btn-sm btn-outline-success" 
+                                        onclick="verUbicacion({{ votante.latitud }}, {{ votante.longitud }}, '{{ votante.nombre_completo }}')"
+                                        title="Ver ubicación en mapa">
+                                    <i class="fas fa-eye me-1"></i>Ver
+                                </button>
+                            </div>
+                            {% else %}
+                            <span class="badge bg-secondary">
+                                <i class="fas fa-times me-1"></i>Sin GPS
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if votante.escuela_votacion %}
+                            <i class="fas fa-school me-1"></i>{{ votante.escuela_votacion }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small class="text-muted">
+                                {{ votante.fecha_registro[:10] }}
+                            </small>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('editar_votante', votante_id=votante.id) }}" 
+                               class="btn btn-sm btn-primary me-1" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{{ url_for('eliminar_votante', votante_id=votante.id) }}" 
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('¿Estás seguro de eliminar este votante?')"
+                               title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+            <h5 class="text-muted">No has registrado votantes aún</h5>
+            <p class="text-muted">Comienza registrando tu primer votante</p>
+            <a href="{{ url_for('nuevo_votante') }}" class="btn btn-primary">
+                <i class="fas fa-plus-circle me-2"></i>Registrar Primer Votante
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal para mostrar ubicación GPS -->
+<div class="modal fade" id="modalUbicacion" tabindex="-1" aria-labelledby="modalUbicacionLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalUbicacionLabel">
+                    <i class="fas fa-map-marker-alt me-2"></i>Ubicación GPS del Votante
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="mapaUbicacion" style="height: 400px; border-radius: 10px;"></div>
+                <div class="mt-3">
+                    <div id="infoUbicacion" class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <span id="nombreVotanteMapa"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <a id="enlaceGoogleMaps" href="#" target="_blank" class="btn btn-primary">
+                    <i class="fas fa-external-link-alt me-2"></i>Abrir en Google Maps
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Variable global para el mapa
+var mapaUbicacionGlobal = null;
+
+function verUbicacion(latitud, longitud, nombreVotante) {
+    // Actualizar información del modal
+    document.getElementById('nombreVotanteMapa').textContent = `Votante: ${nombreVotante}`;
+    
+    // Crear enlace a Google Maps
+    const enlaceGoogle = document.getElementById('enlaceGoogleMaps');
+    enlaceGoogle.href = `https://www.google.com/maps?q=${latitud},${longitud}`;
+    
+    // Mostrar modal
+    const modal = new bootstrap.Modal(document.getElementById('modalUbicacion'));
+    modal.show();
+    
+    // Crear mapa cuando el modal se abra
+    setTimeout(function() {
+        if (mapaUbicacionGlobal) {
+            mapaUbicacionGlobal.remove();
+        }
+        
+        mapaUbicacionGlobal = L.map('mapaUbicacion').setView([latitud, longitud], 16);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(mapaUbicacionGlobal);
+        
+        // Agregar marcador
+        L.marker([latitud, longitud]).addTo(mapaUbicacionGlobal)
+            .bindPopup(`<b>📍 Ubicación GPS</b><br>Lat: ${latitud}<br>Lng: ${longitud}<br><small>${nombreVotante}</small>`)
+            .openPopup();
+    }, 300);
+}
+</script>
+
+<style>
+.btn-outline-success:hover {
+    color: white;
+}
+</style>
+
+{% endblock %}

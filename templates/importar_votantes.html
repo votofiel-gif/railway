@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}Importar Votantes - Sistema de Gestión{% endblock %}
+
+{% block extra_css %}
+<style>
+    .upload-area {
+        border: 3px dashed #007bff;
+        border-radius: 10px;
+        padding: 40px;
+        text-align: center;
+        background: rgba(0, 123, 255, 0.05);
+        transition: all 0.3s ease;
+        margin-bottom: 20px;
+    }
+    
+    .upload-area:hover {
+        border-color: var(--paraguay-blue);
+        background: rgba(0, 123, 255, 0.1);
+    }
+    
+    .upload-area.dragover {
+        border-color: var(--paraguay-blue);
+        background: rgba(0, 123, 255, 0.15);
+        transform: scale(1.02);
+    }
+    
+    .template-section {
+        background: linear-gradient(135deg, var(--success-color), #20c997);
+        color: white;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 20px 0;
+    }
+    
+    .file-info {
+        background: rgba(0, 123, 255, 0.1);
+        border-left: 4px solid var(--paraguay-blue);
+        padding: 15px;
+        border-radius: 5px;
+        margin: 10px 0;
+    }
+    
+    .format-section {
+        background: rgba(255, 193, 7, 0.1);
+        border-left: 4px solid #ffc107;
+        padding: 15px;
+        border-radius: 5px;
+        margin: 10px 0;
+    }
+    
+    .step-indicator {
+        background: var(--paraguay-blue);
+        color: white;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-file-import me-2"></i>Importar Votantes desde Excel</h3>
+                    <p class="mb-0">Importa múltiples votantes de una sola vez usando un archivo Excel</p>
+                </div>
+                <div class="card-body">
+                    
+                    <!-- Información importante -->
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-info-circle me-2"></i>Información Importante</h5>
+                        <ul class="mb-0">
+                            <li>Los votantes serán asignados a tu cuenta como colaborador</li>
+                            <li>Las cédulas duplicadas serán omitidas automáticamente</li>
+                            <li>Los campos de coordenadas GPS son opcionales</li>
+                            <li>Descarga la plantilla para ver el formato correcto</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Descargar plantilla -->
+                    <div class="template-section">
+                        <h4><i class="fas fa-download me-2"></i>1. Descargar Plantilla</h4>
+                        <p>Descarga la plantilla Excel con el formato correcto:</p>
+                        <a href="{{ url_for('descargar_template') }}" class="btn btn-light">
+                            <i class="fas fa-download me-2"></i>Descargar Plantilla Excel
+                        </a>
+                    </div>
+                    
+                    <!-- Formato del archivo -->
+                    <div class="format-section">
+                        <h4><i class="fas fa-table me-2"></i>2. Formato del Archivo</h4>
+                        <p><strong>Columnas requeridas:</strong></p>
+                        <ul>
+                            <li><strong>Nombre Completo:</strong> Nombre y apellidos del votante</li>
+                            <li><strong>Cédula:</strong> Número de cédula (debe ser único)</li>
+                        </ul>
+                        <p><strong>Columnas opcionales:</strong></p>
+                        <ul>
+                            <li><strong>Teléfono:</strong> Número de contacto</li>
+                            <li><strong>Dirección:</strong> Dirección completa</li>
+                            <li><strong>Latitud:</strong> Coordenada GPS (decimal)</li>
+                            <li><strong>Longitud:</strong> Coordenada GPS (decimal)</li>
+                            <li><strong>Escuela de Votación:</strong> Nombre de la escuela</li>
+                            <li><strong>Notas:</strong> Observaciones adicionales</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Área de subida -->
+                    <form action="{{ url_for('importar_votantes') }}" method="POST" enctype="multipart/form-data">
+                        <h4><i class="fas fa-upload me-2"></i>3. Subir Archivo Excel</h4>
+                        
+                        <div class="upload-area" id="uploadArea">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                            <h5>Arrastra tu archivo aquí o haz clic para seleccionar</h5>
+                            <p class="text-muted">Formatos soportados: .xlsx, .xls (máximo 16MB)</p>
+                            <input type="file" id="archivoExcel" name="archivo_excel" 
+                                   accept=".xlsx,.xls" style="display: none;" required>
+                            <button type="button" class="btn btn-primary" onclick="document.getElementById('archivoExcel').click()">
+                                <i class="fas fa-folder-open me-2"></i>Seleccionar Archivo
+                            </button>
+                        </div>
+                        
+                        <!-- Información del archivo seleccionado -->
+                        <div id="fileInfo" class="file-info" style="display: none;">
+                            <h6><i class="fas fa-file-excel me-2 text-success"></i>Archivo seleccionado:</h6>
+                            <p id="fileName" class="mb-1 fw-bold"></p>
+                            <p id="fileSize" class="text-muted mb-2"></p>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearFile()">
+                                <i class="fas fa-times me-1"></i>Quitar archivo
+                            </button>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-success btn-lg" id="btnImportar" disabled>
+                                <i class="fas fa-file-import me-2"></i>Importar Votantes
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Ejemplo del formato -->
+                    <div class="mt-5">
+                        <h4><i class="fas fa-lightbulb me-2"></i>Ejemplo de formato en Excel:</h4>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Nombre Completo</th>
+                                        <th>Cédula</th>
+                                        <th>Teléfono</th>
+                                        <th>Dirección</th>
+                                        <th>Latitud</th>
+                                        <th>Longitud</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Juan Pérez González</td>
+                                        <td>12345678</td>
+                                        <td>+595981234567</td>
+                                        <td>Calle example 123, Asunción</td>
+                                        <td>-25.2637</td>
+                                        <td>-57.5759</td>
+                                    </tr>
+                                    <tr>
+                                        <td>María Rodríguez López</td>
+                                        <td>87654321</td>
+                                        <td>+595981765432</td>
+                                        <td>Av. example 456, Fernando de la Mora</td>
+                                        <td>-25.3356</td>
+                                        <td>-57.6258</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning mt-4">
+                        <h6><i class="fas fa-exclamation-triangle me-2"></i>Consejos importantes:</h6>
+                        <ul class="mb-0">
+                            <li>Verifica que las cédulas sean únicas antes de importar</li>
+                            <li>Usa coordenadas GPS en formato decimal (ej: -25.2637)</li>
+                            <li>Los campos vacíos se guardarán como vacíos en la base de datos</li>
+                            <li>Solo se importarán los registros válidos (sin errores)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('archivoExcel');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const btnImportar = document.getElementById('btnImportar');
+    
+    // Funciones auxiliares
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+    
+    function clearFile() {
+        fileInput.value = '';
+        fileInfo.style.display = 'none';
+        btnImportar.disabled = true;
+    }
+    
+    // Eventos del área de subida
+    uploadArea.addEventListener('click', () => {
+        fileInput.click();
+    });
+    
+    fileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            // Validar tipo de archivo
+            const allowedTypes = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 
+                                 'application/vnd.ms-excel'];
+            if (!allowedTypes.includes(file.type) && !file.name.match(/\.(xlsx|xls)$/)) {
+                alert('Por favor selecciona un archivo Excel válido (.xlsx o .xls)');
+                clearFile();
+                return;
+            }
+            
+            // Validar tamaño (16MB máximo)
+            const maxSize = 16 * 1024 * 1024; // 16MB
+            if (file.size > maxSize) {
+                alert('El archivo es demasiado grande. Máximo 16MB permitido.');
+                clearFile();
+                return;
+            }
+            
+            // Mostrar información del archivo
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.style.display = 'block';
+            btnImportar.disabled = false;
+        }
+    });
+    
+    // Drag and drop
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+    
+    uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+    });
+    
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            fileInput.dispatchEvent(new Event('change'));
+        }
+    });
+    
+    // Prevenir que el formulario se envíe múltiples veces
+    document.querySelector('form').addEventListener('submit', function(e) {
+        btnImportar.disabled = true;
+        btnImportar.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Importando...';
+    });
+</script>
+{% endblock %}

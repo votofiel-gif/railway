@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}Vista de Ubicaciones GPS - {{ session.nombre }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2><i class="fas fa-map-marked-alt me-2"></i>Vista de Ubicaciones GPS</h2>
+        <p class="text-muted">Ubicaciones de todos los votantes que has registrado</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <div class="mb-2">
+            <a href="{{ url_for('dashboard_colaborador') }}" class="btn btn-secondary btn-sm me-2">
+                <i class="fas fa-arrow-left me-1"></i>Volver al Dashboard
+            </a>
+        </div>
+        <div>
+            <a href="{{ url_for('cambiar_password') }}" class="btn btn-warning btn-sm">
+                <i class="fas fa-key me-1"></i>Cambiar Contraseña
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas de ubicaciones -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="stat-card">
+            <div class="icon text-success">
+                <i class="fas fa-map-pin"></i>
+            </div>
+            <div class="number">{{ votantes_gps|length }}</div>
+            <div class="label">Votantes con GPS registrado</div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-card">
+            <div class="icon text-primary">
+                <i class="fas fa-map"></i>
+            </div>
+            <div class="number">{{ 'Todas en un mapa' if votantes_gps else 'Sin ubicaciones' }}</div>
+            <div class="label">Vista consolidada</div>
+        </div>
+    </div>
+</div>
+
+{% if votantes_gps %}
+<!-- Mapa principal -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-globe me-2"></i>Mapa de Ubicaciones GPS
+        </h5>
+        <small class="text-muted">Haz clic en los marcadores para ver detalles del votante</small>
+    </div>
+    <div class="card-body p-0">
+        <div id="mapa-colaborador" style="height: 500px; width: 100%;"></div>
+    </div>
+</div>
+
+<!-- Lista de votantes con ubicaciones -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-list me-2"></i>Lista de Votantes con GPS
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for votante in votantes_gps %}
+            <div class="col-md-6 col-lg-4 mb-3">
+                <div class="card border-success">
+                    <div class="card-body">
+                        <h6 class="card-title text-success">
+                            <i class="fas fa-user me-1"></i>{{ votante.nombre_completo }}
+                        </h6>
+                        
+                        {% if votante.numero_cedula %}
+                        <p class="card-text">
+                            <small class="text-muted">
+                                <i class="fas fa-id-card me-1"></i>{{ votante.numero_cedula }}
+                            </small>
+                        </p>
+                        {% endif %}
+                        
+                        {% if votante.telefono %}
+                        <p class="card-text">
+                            <a href="tel:{{ votante.telefono }}" class="text-decoration-none">
+                                <small><i class="fas fa-phone me-1"></i>{{ votante.telefono }}</small>
+                            </a>
+                        </p>
+                        {% endif %}
+                        
+                        {% if votante.direccion %}
+                        <p class="card-text">
+                            <small><i class="fas fa-map-marker-alt me-1"></i>{{ votante.direccion }}</small>
+                        </p>
+                        {% endif %}
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <button class="btn btn-sm btn-outline-success" 
+                                    onclick="centrarEnVotante({{ votante.latitud }}, {{ votante.longitud }}, '{{ votante.nombre_completo }}')">
+                                <i class="fas fa-eye me-1"></i>Ver en Mapa
+                            </button>
+                            
+                            <a href="https://www.google.com/maps?q={{ votante.latitud }},{{ votante.longitud }}" 
+                               target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-external-link-alt me-1"></i>Google Maps
+                            </a>
+                        </div>
+                        
+                        <div class="mt-2">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>
+                                Registrado: {{ votante.fecha_registro[:10] if votante.fecha_registro else 'N/A' }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% else %}
+<!-- Estado sin datos -->
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="fas fa-map-marked-alt fa-4x text-muted mb-3"></i>
+        <h5 class="text-muted">No hay ubicaciones GPS registradas</h5>
+        <p class="text-muted">Registra votantes con coordenadas GPS para ver sus ubicaciones aquí</p>
+        <a href="{{ url_for('nuevo_votante') }}" class="btn btn-primary">
+            <i class="fas fa-plus-circle me-2"></i>Registrar Primer Votante
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Información adicional -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h6 class="mb-0">
+            <i class="fas fa-info-circle me-2"></i>Información sobre GPS
+        </h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success me-2"></i>Solo ves las ubicaciones de tus propios votantes</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Haz clic en marcadores para ver detalles</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Usa "Ver en Mapa" para centrar en un votante específico</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success me-2"></i>Enlaces directos a Google Maps</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Vista consolidada de todas las ubicaciones</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Filtro por colaborador para privacidad</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts de mapa -->
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+
+<script>
+// Mapa global
+let mapaColaborador = null;
+
+// Inicializar mapa cuando la página cargue
+document.addEventListener('DOMContentLoaded', function() {
+    inicializarMapa();
+});
+
+function inicializarMapa() {
+    {% if votantes_gps %}
+    // Crear mapa centrado en la primera ubicación o en un punto por defecto
+    const primerasCoordenadas = [{{ votantes_gps[0].latitud }}, {{ votantes_gps[0].longitud }}];
+    mapaColaborador = L.map('mapa-colaborador').setView(primerasCoordenadas, 13);
+    
+    // Agregar capa de tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(mapaColaborador);
+    
+    // Agregar marcadores para cada votante
+    {% for votante in votantes_gps %}
+    const marker{{ loop.index }} = L.marker([{{ votante.latitud }}, {{ votante.longitud }}])
+        .addTo(mapaColaborador)
+        .bindPopup(`
+            <div class="popup-votante">
+                <h6><i class="fas fa-user text-success me-1"></i>{{ votante.nombre_completo }}</h6>
+                {% if votante.numero_cedula %}
+                <p><small><i class="fas fa-id-card me-1"></i>{{ votante.numero_cedula }}</small></p>
+                {% endif %}
+                {% if votante.telefono %}
+                <p><small><i class="fas fa-phone me-1"></i><a href="tel:{{ votante.telefono }}">{{ votante.telefono }}</a></small></p>
+                {% endif %}
+                {% if votante.direccion %}
+                <p><small><i class="fas fa-map-marker-alt me-1"></i>{{ votante.direccion }}</small></p>
+                {% endif %}
+                <div class="mt-2">
+                    <a href="https://www.google.com/maps?q={{ votante.latitud }},{{ votante.longitud }}" 
+                       target="_blank" class="btn btn-sm btn-primary">
+                        <i class="fas fa-external-link-alt me-1"></i>Google Maps
+                    </a>
+                </div>
+            </div>
+        `);
+    {% endfor %}
+    {% endif %}
+}
+
+function centrarEnVotante(latitud, longitud, nombre) {
+    if (mapaColaborador) {
+        mapaColaborador.setView([latitud, longitud], 16);
+        // Buscar y abrir el popup del marcador correspondiente
+        mapaColaborador.eachLayer(function(layer) {
+            if (layer instanceof L.Marker) {
+                const markerLatLng = layer.getLatLng();
+                if (Math.abs(markerLatLng.lat - latitud) < 0.0001 && Math.abs(markerLatLng.lng - longitud) < 0.0001) {
+                    layer.openPopup();
+                }
+            }
+        });
+    }
+}
+</script>
+
+<style>
+.popup-votante h6 {
+    color: #28a745;
+    margin-bottom: 10px;
+}
+
+.popup-votante p {
+    margin-bottom: 5px;
+}
+
+.popup-votante a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.popup-votante a:hover {
+    text-decoration: underline;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border-left: 4px solid;
+}
+
+.stat-card .icon {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.stat-card .number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.stat-card .label {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.border-success {
+    border-color: #28a745 !important;
+}
+
+.text-success {
+    color: #28a745 !important;
+}
+</style>
+
+{% endblock %}

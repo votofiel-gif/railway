@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Candidato{% endblock %}
+
+{% block content %}
+<!-- Información de Permisos Solo para Admin -->
+{% if session.rol == 'admin' %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-success border-success">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-crown fa-2x text-warning me-3"></i>
+                <div>
+                    <h5 class="alert-heading mb-1">👑 Eres el Administrador Supremo del Sistema</h5>
+                    <p class="mb-2">Tienes control total sobre el sistema y puedes:</p>
+                    <ul class="mb-0">
+                        <li>✅ Crear candidatos y colaboradores</li>
+                        <li>✅ Cambiar cualquier contraseña del sistema</li>
+                        <li>✅ Gestionar todos los usuarios y votantes</li>
+                        <li>✅ Acceder a todas las funciones administrativas</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2>
+            {% if session.rol == 'admin' %}
+                <i class="fas fa-crown me-2 text-warning"></i>Panel de Control - {{ session.nombre }}
+                <span class="badge bg-warning text-dark ms-2">👑 ADMINISTRADOR SUPREMO</span>
+            {% elif session.rol == 'candidato' %}
+                <i class="fas fa-chart-line me-2"></i>Panel de Control - {{ session.nombre }}
+                <span class="badge bg-info ms-2">🗳️ CANDIDATO</span>
+            {% endif %}
+        </h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('buscar_votantes') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-search me-2"></i>Buscar Votantes
+        </a>
+    </div>
+</div>
+
+<!-- Estadísticas principales -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="stat-card">
+            <div class="icon text-primary">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="number">{{ total_votantes }}</div>
+            <div class="label">Total de Votantes Registrados</div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-card">
+            <div class="icon text-success">
+                <i class="fas fa-user-friends"></i>
+            </div>
+            <div class="number">{{ total_colaboradores }}</div>
+            <div class="label">Colaboradores Activos</div>
+        </div>
+    </div>
+</div>
+
+<!-- Sección de administración -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-cog me-2"></i>Administración del Sistema
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="d-grid">
+                            <a href="{{ url_for('cambiar_password') }}" class="btn btn-warning mb-2">
+                                <i class="fas fa-key me-2"></i>Cambiar Mi Contraseña
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-grid">
+                            <button class="btn btn-info mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#adminUsers" aria-expanded="false">
+                                <i class="fas fa-users-cog me-2"></i>Gestión de Usuarios
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="collapse mt-3" id="adminUsers">
+                    {% if session.rol == 'admin' %}
+                        <div class="card card-body">
+                            <h6 class="text-muted mb-3">Cambiar contraseñas de todos los usuarios del sistema:</h6>
+                            <div class="row">
+                                {% for usuario in usuarios_sistema %}
+                                <div class="col-md-6 mb-2">
+                                    <div class="d-flex justify-content-between align-items-center border rounded p-2">
+                                        <div>
+                                            <strong>{{ usuario.nombre }}</strong><br>
+                                            <small class="text-muted">{{ usuario.usuario }} | {{ usuario.rol|title }}</small>
+                                        </div>
+                                        <a href="{{ url_for('admin_cambiar_password', user_id=usuario.id) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% elif session.rol == 'candidato' %}
+                        <div class="card card-body">
+                            <h6 class="text-muted mb-3">Cambiar contraseñas de colaboradores:</h6>
+                            <div class="alert alert-info border-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Como candidato, puedes cambiar contraseñas de colaboradores únicamente.</strong>
+                            </div>
+                            <div class="row">
+                                {% for usuario in usuarios_sistema %}
+                                <div class="col-md-6 mb-2">
+                                    <div class="d-flex justify-content-between align-items-center border rounded p-2">
+                                        <div>
+                                            <strong>{{ usuario.nombre }}</strong><br>
+                                            <small class="text-muted">{{ usuario.usuario }} | {{ usuario.rol|title }}</small>
+                                        </div>
+                                        <a href="{{ url_for('admin_cambiar_password', user_id=usuario.id) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% if usuarios_sistema|length == 0 %}
+                                <div class="text-center text-muted py-3">
+                                    <i class="fas fa-users-slash fa-2x mb-2"></i>
+                                    <p>No hay colaboradores registrados aún.</p>
+                                    <a href="{{ url_for('crear_colaborador') }}" class="btn btn-primary">
+                                        <i class="fas fa-user-plus me-2"></i>Crear Primer Colaborador
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gráfico de desempeño -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Desempeño por Colaborador</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="chartDesempeno"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Ranking de Colaboradores</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Posición</th>
+                            <th>Colaborador</th>
+                            <th>Votantes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for colaborador in votantes_por_colaborador %}
+                        <tr>
+                            <td>
+                                {% if loop.index == 1 %}
+                                <span class="badge bg-warning text-dark">
+                                    <i class="fas fa-trophy"></i> #{{ loop.index }}
+                                </span>
+                                {% elif loop.index == 2 %}
+                                <span class="badge bg-secondary">
+                                    <i class="fas fa-medal"></i> #{{ loop.index }}
+                                </span>
+                                {% elif loop.index == 3 %}
+                                <span class="badge bg-info">
+                                    <i class="fas fa-medal"></i> #{{ loop.index }}
+                                </span>
+                                {% else %}
+                                <span class="badge bg-light text-dark">#{{ loop.index }}</span>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ colaborador.nombre }}</strong></td>
+                            <td>
+                                <span class="badge bg-primary">{{ colaborador.total }} votantes</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Mapa de votantes -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-map-marked-alt me-2"></i>Mapa de Votantes</h5>
+    </div>
+    <div class="card-body">
+        <div id="map"></div>
+    </div>
+</div>
+
+<!-- Lista de votantes -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-list me-2"></i>Listado de Votantes</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Cédula</th>
+                        <th>Teléfono</th>
+                        <th>Dirección</th>
+                        <th>Escuela</th>
+                        <th>Colaborador</th>
+                        <th>Foto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for votante in votantes %}
+                    <tr>
+                        <td>{{ votante.id }}</td>
+                        <td><strong>{{ votante.nombre_completo }}</strong></td>
+                        <td>
+                            {% if votante.numero_cedula %}
+                            <span class="badge bg-info">{{ votante.numero_cedula }}</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if votante.telefono %}
+                            <a href="tel:{{ votante.telefono }}">
+                                <i class="fas fa-phone me-1"></i>{{ votante.telefono }}
+                            </a>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ votante.direccion or '-' }}</td>
+                        <td>{{ votante.escuela_votacion or '-' }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ votante.colaborador }}</span>
+                        </td>
+                        <td>
+                            {% if votante.foto %}
+                            <img src="{{ url_for('uploaded_file', filename=votante.foto) }}" 
+                                 alt="Foto" class="foto-votante-thumbnail"
+                                 onclick="mostrarFoto('{{ url_for('uploaded_file', filename=votante.foto) }}', '{{ votante.nombre_completo }}', '{{ votante.numero_cedula or '' }}')">
+                            {% else %}
+                            <span class="text-muted">Sin foto</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Gráfico de desempeño
+    const colaboradores = {{ votantes_por_colaborador | tojson }};
+    const nombres = colaboradores.map(c => c.nombre);
+    const totales = colaboradores.map(c => c.total);
+    
+    const ctx = document.getElementById('chartDesempeno').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: nombres,
+            datasets: [{
+                label: 'Votantes Registrados',
+                data: totales,
+                backgroundColor: 'rgba(52, 152, 219, 0.7)',
+                borderColor: 'rgba(52, 152, 219, 1)',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+    
+    // Mapa con Leaflet
+    const votantes = {{ votantes | tojson }};
+    
+    // Inicializar mapa centrado en una ubicación por defecto
+    let centerLat = -25.2637;
+    let centerLng = -57.5759;
+    
+    if (votantes.length > 0) {
+        centerLat = votantes[0].latitud;
+        centerLng = votantes[0].longitud;
+    }
+    
+    const map = L.map('map').setView([centerLat, centerLng], 13);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+    
+    // Añadir marcadores para cada votante
+    votantes.forEach(votante => {
+        if (votante.latitud && votante.longitud) {
+            const marker = L.marker([votante.latitud, votante.longitud]).addTo(map);
+            
+            let popupContent = `
+                <div style="min-width: 200px;">
+                    <h6><strong>${votante.nombre_completo}</strong></h6>
+                    <p class="mb-1"><i class="fas fa-user me-2"></i>${votante.colaborador}</p>
+                    ${votante.telefono ? `<p class="mb-1"><i class="fas fa-phone me-2"></i>${votante.telefono}</p>` : ''}
+                    ${votante.direccion ? `<p class="mb-1"><i class="fas fa-map-marker-alt me-2"></i>${votante.direccion}</p>` : ''}
+                    ${votante.escuela_votacion ? `<p class="mb-0"><i class="fas fa-school me-2"></i>${votante.escuela_votacion}</p>` : ''}
+                </div>
+            `;
+            
+            marker.bindPopup(popupContent);
+        }
+    });
+    
+    // Ajustar zoom para mostrar todos los marcadores
+    if (votantes.length > 1) {
+        const group = L.featureGroup(votantes.map(v => 
+            L.marker([v.latitud, v.longitud])
+        ));
+        map.fitBounds(group.getBounds().pad(0.1));
+    }
+</script>
+{% endblock %}

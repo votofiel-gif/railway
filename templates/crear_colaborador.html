@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}{% if session.rol == 'admin' %}Crear Usuario{% else %}Nuevo Colaborador{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2>
+            {% if session.rol == 'admin' %}
+                <i class="fas fa-user-cog me-2"></i>Crear Nuevo Usuario
+                <span class="badge bg-primary ms-2">Administrador</span>
+            {% else %}
+                <i class="fas fa-user-plus me-2"></i>Crear Nuevo Colaborador
+                <span class="badge bg-info ms-2">Candidato</span>
+            {% endif %}
+        </h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-clipboard-list me-2"></i>Datos del Colaborador</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">
+                            <i class="fas fa-user me-2"></i>Nombre Completo *
+                        </label>
+                        <input type="text" class="form-control" id="nombre" 
+                               name="nombre" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="usuario" class="form-label">
+                            <i class="fas fa-id-badge me-2"></i>Usuario *
+                        </label>
+                        <input type="text" class="form-control" id="usuario" 
+                               name="usuario" required>
+                        <small class="text-muted">
+                            Este será el nombre de usuario para iniciar sesión
+                        </small>
+                    </div>
+
+                    {% if session.rol == 'admin' %}
+                    <div class="mb-3">
+                        <label for="rol" class="form-label">
+                            <i class="fas fa-user-tag me-2"></i>Rol del Usuario *
+                        </label>
+                        <select class="form-control" id="rol" name="rol" required>
+                            <option value="colaborador">Colaborador</option>
+                            <option value="candidato">Candidato</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                        <small class="text-muted">
+                            <strong>Admin:</strong> Control total del sistema. <strong>Candidato:</strong> Puede gestionar colaboradores. <strong>Colaborador:</strong> Registra votantes.
+                        </small>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info border-info">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <div>
+                                <strong>Creando Colaborador</strong><br>
+                                Como candidato, solo puedes crear colaboradores del sistema.
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="rol" name="rol" value="colaborador">
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock me-2"></i>Contraseña *
+                        </label>
+                        <input type="password" class="form-control" id="password" 
+                               name="password" required>
+                        <small class="text-muted">
+                            Mínimo 6 caracteres
+                        </small>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('lista_colaboradores') }}" class="btn btn-secondary">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </a>
+                        {% if session.rol == 'admin' %}
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Crear Usuario
+                        </button>
+                        {% else %}
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-2"></i>Crear Colaborador
+                        </button>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Información</h5>
+            </div>
+            <div class="card-body">
+                {% if session.rol == 'admin' %}
+                    <p><strong>🎯 Permisos de Administrador:</strong></p>
+                    <ul>
+                        <li><strong>Usuario Supremo:</strong> Control total del sistema</li>
+                        <li><strong>Crear Candidatos:</strong> Puede crear nuevos candidatos y colaboradores</li>
+                        <li><strong>Cambiar Contraseñas:</strong> Puede cambiar cualquier contraseña del sistema</li>
+                        <li><strong>Gestión Completa:</strong> Acceso a todas las funciones administrativas</li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <p><strong>Tipos de usuarios disponibles:</strong></p>
+                    <ul>
+                        <li><strong>Colaborador:</strong> Encargado de registrar votantes en el sistema</li>
+                        <li><strong>Candidato:</strong> Puede gestionar colaboradores pero NO puede crear otros candidatos</li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <p><strong>Jerarquía del Sistema:</strong></p>
+                    <p><strong>1. Administrador (Tú):</strong> Control total</p>
+                    <p><strong>2. Candidato:</strong> Gestión de colaboradores</p>
+                    <p><strong>3. Colaborador:</strong> Registro de votantes</p>
+                {% else %}
+                    <div class="alert alert-info mb-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Creando Colaborador</strong><br>
+                        Los colaboradores son las personas encargadas de registrar votantes en el sistema.
+                    </div>
+                    
+                    <p><strong>Permisos de los colaboradores:</strong></p>
+                    <p>Los colaboradores son las personas encargadas de registrar votantes en el sistema.</p>
+                    
+                    <hr>
+                    
+                    <p><strong>Permisos de los colaboradores:</strong></p>
+                    <ul>
+                        <li>Registrar nuevos votantes</li>
+                        <li>Editar sus propios registros</li>
+                        <li>Ver lista de votantes que registraron</li>
+                        <li>Subir fotos y ubicaciones</li>
+                    </ul>
+                {% endif %}
+                
+                <hr>
+                
+                <div class="alert alert-info mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    <strong>Consejo:</strong> Comparte las credenciales de acceso con el usuario de forma segura
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

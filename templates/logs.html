@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Logs de Actividad - Sistema de Votantes{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2><i class="fas fa-file-alt me-2"></i>Logs de Actividad del Sistema</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <div class="btn-group">
+            <button class="btn btn-info" onclick="exportarLogs()">
+                <i class="fas fa-download me-2"></i>Exportar
+            </button>
+            <a href="{{ url_for('lista_colaboradores') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Volver
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>
+                    Registro de Actividades (Últimos 100 registros)
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="tablaLogs">
+                        <thead>
+                            <tr>
+                                <th>Fecha/Hora</th>
+                                <th>Usuario</th>
+                                <th>Rol</th>
+                                <th>Acción</th>
+                                <th>Detalles</th>
+                                <th>IP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                            <tr>
+                                <td>
+                                    <small class="text-muted">
+                                        {{ log.fecha[:19] }}
+                                    </small>
+                                </td>
+                                <td>
+                                    <strong>{{ log.usuario_nombre }}</strong>
+                                    {% if log.usuario_sistema %}
+                                    <br><small class="text-muted">@{{ log.usuario_sistema }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if log.usuario_rol == 'admin' %}
+                                    <span class="badge bg-danger">
+                                        <i class="fas fa-crown me-1"></i>Admin
+                                    </span>
+                                    {% elif log.usuario_rol == 'candidato' %}
+                                    <span class="badge bg-warning">
+                                        <i class="fas fa-user-tie me-1"></i>Candidato
+                                    </span>
+                                    {% elif log.usuario_rol == 'colaborador' %}
+                                    <span class="badge bg-info">
+                                        <i class="fas fa-handshake me-1"></i>Colaborador
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Sin rol</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <strong>{{ log.accion }}</strong>
+                                </td>
+                                <td>
+                                    {% if log.detalles %}
+                                        <small>{{ log.detalles }}</small>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if log.ip_address %}
+                                        <code>{{ log.ip_address }}</code>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Información sobre los logs:</strong>
+            <ul class="mb-0 mt-2">
+                <li>Se registran automáticamente todas las acciones importantes del sistema</li>
+                <li>Incluye: inicios de sesión, creación de usuarios, cambios de contraseñas, registro de votantes</li>
+                <li>La información se mantiene por seguridad y auditoría</li>
+                <li>Solo los administradores pueden acceder a esta información</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+function exportarLogs() {
+    // Función para exportar logs (podemos implementar descarga CSV más tarde)
+    alert('Función de exportación disponible próximamente');
+}
+
+// Auto-refresh cada 30 segundos para ver nuevos logs
+setInterval(function() {
+    // Solo refrescar si no hay actividad del usuario
+    if (!document.activeElement || document.activeElement.tagName !== 'INPUT') {
+        window.location.reload();
+    }
+}, 30000);
+</script>
+
+<style>
+#tablaLogs {
+    font-size: 0.9rem;
+}
+
+#tablaLogs th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+}
+
+#tablaLogs tbody tr:hover {
+    background-color: rgba(0,123,255,0.1);
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+
+code {
+    font-size: 0.8rem;
+    background-color: #f8f9fa;
+    padding: 2px 4px;
+    border-radius: 3px;
+}
+</style>
+{% endblock %}

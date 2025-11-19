@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar Sesión - Sistema de Votantes{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center" style="margin-top: 80px;">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header text-center">
+                <h4><i class="fas fa-vote-yea me-2"></i>Sistema de Gestión de Votantes</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('login') }}">
+                    <div class="mb-3">
+                        <label for="usuario" class="form-label">
+                            <i class="fas fa-user me-2"></i>Usuario
+                        </label>
+                        <input type="text" class="form-control" id="usuario" name="usuario" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock me-2"></i>Contraseña
+                        </label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+                    </button>
+                </form>
+                
+                <hr class="my-4">
+                
+                <div class="alert alert-info small">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Información de acceso:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>El administrador puede cambiar contraseñas de todos los usuarios</li>
+                        <li>Los candidatos pueden cambiar contraseñas de sus colaboradores</li>
+                        <li>Contacta al administrador para credenciales de acceso</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
